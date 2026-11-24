@@ -1,0 +1,17 @@
+{
+  "appId": "com.skat.espacoach",
+  "appName": "Espa Coach",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#1a1210"
+    }
+  }
+}

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1a1210" />
+  <title>Espa Coach · 西班牙语自学</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #1a1210;
+      --panel: #241a17;
+      --panel-2: #2e221e;
+      --ink: #f5ebe6;
+      --muted: #a89488;
+      --accent: #e85d4c;
+      --accent-2: #f0b429;
+      --ok: #5ee0a8;
+      --err: #f07178;
+      --line: rgba(245, 235, 230, 0.1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: "DM Sans", "PingFang SC", sans-serif;
+      --display: "Playfair Display", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background:
+        radial-gradient(65% 45% at 0% 0%, rgba(232, 93, 76, 0.18), transparent 55%),
+        radial-gradient(50% 35% at 100% 5%, rgba(240, 180, 41, 0.1), transparent 50%),
+        linear-gradient(180deg, #120d0b 0%, var(--bg) 100%);
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(14px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+    }
+
+    .hero { margin-bottom: 16px; }
+    .hero h1 {
+      font-family: var(--display);
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tabs button {
+      flex: 1;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+    }
+    .tabs button.active {
+      background: rgba(232, 93, 76, 0.2);
+      color: var(--ink);
+      border-color: rgba(232, 93, 76, 0.45);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    select {
+      flex: 1;
+      min-width: 140px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    #stats, #progress {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    #progress { text-align: right; }
+
+    #status {
+      min-height: 1.2em;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    #status[data-kind="ok"] { color: var(--ok); }
+    #status[data-kind="warn"] { color: var(--accent-2); }
+    #status[data-kind="err"] { color: var(--err); }
+
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    .row.nav button { flex: 1; }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 12px 16px;
+      background: var(--accent);
+      color: #1a0806;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      font-size: 0.78rem;
+      padding: 8px 10px;
+    }
+    button.icon-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 8px 12px;
+      font-size: 1.1rem;
+    }
+
+    .flashcard {
+      position: relative;
+      min-height: 200px;
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .face {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 20px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.35s ease, opacity 0.25s;
+    }
+    .flashcard .back {
+      display: none;
+    }
+    .flashcard.flipped .front { display: none; }
+    .flashcard.flipped .back { display: flex; }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .tag.due {
+      color: var(--accent-2);
+      border: 1px solid rgba(240, 180, 41, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-left: 4px;
+    }
+    .card-es {
+      font-family: var(--display);
+      font-size: 1.85rem;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .card-es-sm {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .card-zh {
+      font-size: 1.5rem;
+      font-weight: 500;
+    }
+    .card-hint {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--accent-2);
+    }
+
+    .grade { flex-wrap: wrap; }
+    .grade.hidden { display: none; }
+    .grade-btn {
+      flex: 1 1 40%;
+      font-size: 0.82rem;
+      padding: 10px;
+    }
+    .grade-btn.again { background: #5c3d3d; color: #f5ebe6; }
+    .grade-btn.hard { background: #4a4035; color: #f0b429; }
+    .grade-btn.good { background: #2d4a3e; color: #5ee0a8; }
+    .grade-btn.easy { background: #2a3d5c; color: #8ec8ff; }
+
+    .quiz-prompt {
+      font-family: var(--display);
+      font-size: 1.65rem;
+      text-align: center;
+      margin: 8px 0 16px;
+    }
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .opt-btn.correct { border-color: var(--ok); background: rgba(94, 224, 168, 0.12); }
+    .opt-btn.wrong { border-color: var(--err); background: rgba(240, 113, 120, 0.12); }
+
+    .conj-card { text-align: center; }
+    .conj-line1 {
+      font-family: var(--display);
+      font-size: 1.4rem;
+    }
+    .conj-line2 {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 8px 0 16px;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1.05rem;
+      padding: 12px 14px;
+      outline: none;
+      text-align: center;
+    }
+    input:focus { border-color: rgba(232, 93, 76, 0.55); }
+    .feedback {
+      min-height: 1.4em;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .feedback[data-kind="ok"] { color: var(--ok); }
+    .feedback[data-kind="err"] { color: var(--err); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+    }
+
+    .wearable-hint {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .device-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .device-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .device-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+    .device-dot.active {
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(94, 224, 168, 0.55);
+    }
+    .device-dot.listening {
+      background: #5ee0a8;
+      animation: pulse-dot 0.8s infinite;
+    }
+    .device-dot.command {
+      background: var(--accent-2);
+      box-shadow: 0 0 10px rgba(240, 180, 41, 0.6);
+    }
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.75; }
+    }
+
+    body.glasses-mode .hero p,
+    body.glasses-mode .wearable-hint,
+    body.glasses-mode #stats,
+    body.glasses-mode .card-meta {
+      display: none;
+    }
+    body.glasses-mode .hero h1 { font-size: 1.25rem; }
+    body.glasses-mode .card-es { font-size: 2.2rem; }
+    body.glasses-mode .card-zh { font-size: 1.75rem; }
+    body.glasses-mode .tabs button { padding: 12px 6px; font-size: 0.95rem; }
+    body.glasses-mode .panel { padding: 12px 10px; }
+    body.glasses-mode .footer-row .ghost:not(#smart-enable) { display: none; }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 280px), (max-height: 300px) {
+      .hero h1 { font-size: 1.15rem; }
+      .hero p, #stats, .card-meta { font-size: 0.65rem; }
+      .card-es { font-size: 1.2rem; }
+      .card-zh { font-size: 1.1rem; }
+      button, input, select { padding: 8px 10px; font-size: 0.82rem; }
+      .app { padding-left: 10px; padding-right: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <h1>Espa <span>Coach</span></h1>
+      <p>闪卡、测验、变位 — 324 词条、12 主题，支持眼镜语音 / 麦克风跟读 / 耳机线控。</p>
+    </header>
+
+    <section class="panel">
+      <nav class="tabs" id="mode-tabs" aria-label="学习模式">
+        <button type="button" data-mode="learn" class="active">闪卡</button>
+        <button type="button" data-mode="quiz">测验</button>
+        <button type="button" data-mode="conj">变位</button>
+      </nav>
+
+      <div class="toolbar">
+        <select id="category" aria-label="主题"></select>
+        <span id="progress"></span>
+      </div>
+      <p id="stats"></p>
+
+      <div id="main"></div>
+      <p id="status"></p>
+
+      <div class="footer-row">
+        <button id="wearable-enable" class="ghost" type="button">启用戒指/手杖</button>
+        <button id="smart-enable" class="ghost" type="button">启用眼镜/麦克风/耳机</button>
+        <button id="reset-progress" class="ghost" type="button">重置进度</button>
+      </div>
+      <div class="device-bar" aria-label="智能设备状态">
+        <span class="device-pill"><span class="device-dot" id="glasses-dot"></span>眼镜</span>
+        <span class="device-pill"><span class="device-dot" id="mic-dot"></span>麦克风</span>
+        <span class="device-pill"><span class="device-dot" id="headphone-dot"></span>耳机</span>
+      </div>
+      <p class="wearable-hint">
+        👓 眼镜（窄屏自动）：说「下一个」「翻面」「朗读」「跟读」「闪卡/测验/变位」<br />
+        🎤 麦克风：点「跟读」或说「跟读」— 识别西语发音并评分<br />
+        🎧 耳机线控：上一曲/下一曲翻页 · 播放/暂停朗读<br />
+        💍 戒指左右倾翻页 · 上倾翻面 · 下倾朗读 · 晃动标记「记住」<br />
+        🦯 手杖敲击：闪卡翻面 / 测验朗读
+      </p>
+    </section>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/wearable-input.js"></script>
+</body>
+</html>
